@@ -2,11 +2,11 @@ import streamlit as st
 import pandas as pd
 import geopandas as gpd
 
-from main import build_trips_clean, build_travel_time_lookup, get_travel_time
+from main import build_travel_time_matrix, build_travel_time_lookup, get_travel_time, get_travel_price
 
 @st.cache_data
 def load_lookup():
-    build_trips_clean()
+    build_travel_time_matrix()
     return build_travel_time_lookup()
 
 
@@ -43,7 +43,9 @@ destination = st.selectbox(
 
 if st.button("Get travel time"):
     duration = get_travel_time(lookup, origin, destination)
-    if duration is None:
+    price = get_travel_price(lookup, origin, destination)
+    if duration is None or price is None:
         st.warning("No data available for this route.")
     else:
         st.success(f"Average travel time: {duration:.1f} minutes")
+        st.success(f"Average travel fare: {price:.1f} $")
